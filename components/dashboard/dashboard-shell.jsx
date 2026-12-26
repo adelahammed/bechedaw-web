@@ -63,6 +63,7 @@ function getNavItems(user) {
   return [
     { href: "/dashboard/user", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/user/orders", label: "My Orders", icon: ShoppingBag },
+    { href: "/dashboard/user/wishlist", label: "Wishlist", icon: Heart },
     { href: "/dashboard/user/reviews", label: "My Reviews", icon: MessageSquareText },
     { href: "/dashboard/user/become-seller", label: "Become a Seller", icon: Store },
     { href: "/dashboard/user/profile", label: "Profile", icon: User },
