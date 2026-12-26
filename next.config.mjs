@@ -1,8 +1,6 @@
 const apiUrl = process.env.API_URL ?? "http://localhost:5000";
 
 const nextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   reactCompiler: true,
   images: {
     remotePatterns: [
