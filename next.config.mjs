@@ -1,8 +1,6 @@
-/** @type {import('next').NextConfig} */
 const apiUrl = process.env.API_URL ?? "http://localhost:5000";
 
 const nextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
