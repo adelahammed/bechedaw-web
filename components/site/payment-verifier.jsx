@@ -8,12 +8,11 @@ import { apiFetch } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 
 export function PaymentVerifier({ sessionId, orderId }) {
-  const [status, setStatus] = useState("verifying");
+  const [status, setStatus] = useState(sessionId ? "verifying" : "error");
   const [verifiedOrderId, setVerifiedOrderId] = useState(orderId ?? "");
 
   useEffect(() => {
     if (!sessionId) {
-      setStatus("error");
       return;
     }
 
