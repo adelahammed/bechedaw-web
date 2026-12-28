@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, Upload, UserPlus } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShoppingBag, Store, Upload, UserPlus, X } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 import { uploadImageToImgBB } from "@/lib/imgbb";
@@ -25,6 +25,8 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [googleModalOpen, setGoogleModalOpen] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
 
   async function handleImageUpload(e) {
     const file = e.target.files?.[0];
@@ -99,6 +101,23 @@ export function RegisterForm() {
     } catch {
       setError("Registration failed. Please try again.");
       setPending(false);
+    }
+  }
+
+  async function handleGoogleRegister(selectedRole) {
+    setError("");
+    setGooglePending(true);
+    try {
+      document.cookie = `bechedaw_oauth_role=${selectedRole}; path=/; max-age=300; SameSite=Lax`;
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL:
+          selectedRole === "seller" ? "/dashboard/seller" : "/dashboard/user",
+      });
+    } catch {
+      setError("Google registration is currently unavailable.");
+      setGooglePending(false);
+      setGoogleModalOpen(false);
     }
   }
 
@@ -263,6 +282,21 @@ export function RegisterForm() {
         </Button>
       </form>
 
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-[#E2E8E5]" />
+        <span className="text-xs text-[#7A8E87] uppercase">or</span>
+        <span className="h-px flex-1 bg-[#E2E8E5]" />
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => setGoogleModalOpen(true)}
+        className="h-10 w-full border-[#E2E8E5] bg-white text-[#0F1F1A] hover:bg-[#E8F7EE]"
+      >
+        Register with Google
+      </Button>
+
       <p className="mt-6 text-center text-sm text-[#4B5E58]">
         Already have an account?{" "}
         <Link
@@ -272,6 +306,79 @@ export function RegisterForm() {
           Sign in
         </Link>
       </p>
+
+      {googleModalOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-sm rounded-xl border border-[#E2E8E5] bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#0F1F1A]">
+                  Choose Account Type
+                </h2>
+                <p className="mt-1 text-xs text-[#4B5E58]">
+                  How would you like to use Bechedaw.com with Google?
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGoogleModalOpen(false)}
+                disabled={googlePending}
+                aria-label="Close modal"
+                className="rounded p-1 text-[#7A8E87] hover:bg-[#F8FAF9] hover:text-[#0F1F1A]"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-3">
+              <button
+                type="button"
+                disabled={googlePending}
+                onClick={() => handleGoogleRegister("user")}
+                className="flex w-full items-center gap-3 rounded-xl border border-[#E2E8E5] bg-[#F8FAF9] p-4 text-left transition-colors hover:border-[#22C55E] hover:bg-[#E8F7EE]/60 disabled:opacity-60"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#0B2D24] text-white">
+                  <ShoppingBag className="size-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#0F1F1A]">
+                    Continue as Buyer
+                  </p>
+                  <p className="text-xs text-[#4B5E58]">
+                    Browse listings, save wishlist, and purchase items.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                disabled={googlePending}
+                onClick={() => handleGoogleRegister("seller")}
+                className="flex w-full items-center gap-3 rounded-xl border border-[#E2E8E5] bg-[#F8FAF9] p-4 text-left transition-colors hover:border-[#22C55E] hover:bg-[#E8F7EE]/60 disabled:opacity-60"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#22C55E] text-[#0B2D24]">
+                  <Store className="size-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#0F1F1A]">
+                    Continue as Seller
+                  </p>
+                  <p className="text-xs text-[#4B5E58]">
+                    Requires admin approval before creating listings.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {googlePending ? (
+              <div className="mt-4 flex items-center justify-center gap-2 text-xs text-[#4B5E58]">
+                <Loader2 className="size-4 animate-spin text-[#0B2D24]" />
+                Redirecting to Google...
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
