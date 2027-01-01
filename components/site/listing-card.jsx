@@ -63,9 +63,15 @@ export function ListingCard({ listing }) {
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E2E8E5] pt-3">
-          <span className="text-base font-bold text-[#0B2D24]">
-            {formatPrice(listing.price)}
-          </span>
+          <div>
+            <span className="text-base font-bold text-[#0B2D24]">
+              {formatPrice(listing.price)}
+            </span>
+            <p className="text-[11px] text-[#7A8E87]">
+              {typeof listing.quantity === "number" ? listing.quantity : 1} in
+              stock
+            </p>
+          </div>
           <Link href={`/listings/${listing.id}`}>
             <Button
               size="sm"

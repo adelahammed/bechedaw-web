@@ -24,7 +24,9 @@ export function ListingDetailActions({
   const [buying, setBuying] = useState(false);
   const idempotencyKey = useRef(null);
 
-  const isSold = listing.status === "sold";
+  const isSold =
+    listing.status === "sold" ||
+    (typeof listing.quantity === "number" && listing.quantity < 1);
   const isOwner = user?.id && user.id === listing.sellerId;
 
   async function toggleWishlist() {

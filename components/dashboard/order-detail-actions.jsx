@@ -2,20 +2,73 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CreditCard, Loader2, Star, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  Download,
+  Loader2,
+  Star,
+  Truck,
+  XCircle,
+} from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
+import { formatDate, formatPrice } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
 
-export function OrderDetailActions({ order }) {
+export function OrderDetailActions({ order, viewerRole = "user", viewerId = "" }) {
   const router = useRouter();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [reviewPending, setReviewPending] = useState(false);
+
+  const isBuyer = viewerId === order.buyerId;
+  const isSeller = viewerId === order.sellerId;
+
+  function handleDownloadReceipt() {
+    const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Receipt - ${order.id}</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 32px; color: #0F1F1A; max-width: 680px; margin: 0 auto; }
+  h1 { color: #0B2D24; margin-bottom: 4px; }
+  .muted { color: #4B5E58; font-size: 13px; }
+  .box { border: 1px solid #E2E8E5; border-radius: 8px; padding: 20px; margin-top: 20px; }
+  .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #E2E8E5; font-size: 14px; }
+  .row:last-child { border-bottom: none; }
+  .total { font-weight: bold; font-size: 16px; color: #0B2D24; }
+</style>
+</head>
+<body>
+  <h1>Bechedaw.com Payment Receipt</h1>
+  <p class="muted">Order ID: ${order.id}</p>
+  <div class="box">
+    <div class="row"><span>Item</span><span>${order.listingSnapshot?.title ?? order.listingId}</span></div>
+    <div class="row"><span>Buyer</span><span>${order.buyer?.name ?? order.buyerId} (${order.buyer?.email ?? ""})</span></div>
+    <div class="row"><span>Seller</span><span>${order.seller?.name ?? order.sellerId} (${order.seller?.email ?? ""})</span></div>
+    <div class="row"><span>Shipping Address</span><span>${order.shippingAddress}</span></div>
+    <div class="row"><span>Payment Status</span><span>${order.paymentStatus.toUpperCase()}</span></div>
+    <div class="row"><span>Order Status</span><span>${order.status.toUpperCase()}</span></div>
+    <div class="row"><span>Order Date</span><span>${formatDate(order.createdAt)}</span></div>
+    <div class="row total"><span>Total Paid</span><span>${formatPrice(order.amount)}</span></div>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bechedaw-receipt-${order.id}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function handlePay() {
     setBusy(true);
@@ -34,6 +87,23 @@ export function OrderDetailActions({ order }) {
         return;
       }
       window.location.href = body.url;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleShip() {
+    setBusy(true);
+    try {
+      const res = await apiFetch(`/api/v1/orders/${order.id}/ship`, {
+        method: "PATCH",
+      });
+      if (res.ok) {
+        toast({ title: "Order marked as shipped!" });
+        router.refresh();
+      } else {
+        toast({ title: "Could not ship order", variant: "error" });
+      }
     } finally {
       setBusy(false);
     }
@@ -113,7 +183,21 @@ export function OrderDetailActions({ order }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3">
-        {order.paymentStatus === "unpaid" && order.status === "pending" ? (
+        {order.paymentStatus === "paid" ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDownloadReceipt}
+            className="border-[#E2E8E5] text-[#0B2D24] hover:bg-[#E8F7EE]"
+          >
+            <Download className="mr-2 size-4 text-[#22C55E]" />
+            Download Receipt
+          </Button>
+        ) : null}
+
+        {isBuyer &&
+        order.paymentStatus === "unpaid" &&
+        order.status === "pending" ? (
           <>
             <Button
               type="button"
@@ -141,7 +225,22 @@ export function OrderDetailActions({ order }) {
           </>
         ) : null}
 
-        {order.status === "shipped" ? (
+        {isSeller &&
+        order.paymentStatus === "paid" &&
+        order.status === "confirmed" ? (
+          <Button
+            type="button"
+            disabled={busy}
+            onClick={handleShip}
+            className="bg-[#0B2D24] text-white hover:bg-[#14453A]"
+          >
+            <Truck className="mr-2 size-4" />
+            Mark as Shipped
+          </Button>
+        ) : null}
+
+        {(isBuyer || isSeller || viewerRole === "admin") &&
+        order.status === "shipped" ? (
           <Button
             type="button"
             disabled={busy}
@@ -154,7 +253,7 @@ export function OrderDetailActions({ order }) {
         ) : null}
       </div>
 
-      {order.status === "delivered" && !order.hasReview ? (
+      {isBuyer && order.status === "delivered" && !order.hasReview ? (
         <form
           onSubmit={handleReview}
           className="rounded-xl border border-[#E2E8E5] bg-[#F8FAF9] p-5 space-y-4"

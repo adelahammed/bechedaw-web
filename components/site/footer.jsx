@@ -4,12 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 export function Footer() {
   const { toast } = useToast();
+  const { data: session } = authClient.useSession();
   const [email, setEmail] = useState("");
+  const role = session?.user?.role;
+  const showBecomeSeller = !role || role === "user";
 
   function handleNewsletter(e) {
     e.preventDefault();
@@ -79,11 +83,13 @@ export function Footer() {
                   Categories
                 </Link>
               </li>
-              <li>
-                <Link href="/become-a-seller" className="hover:text-white">
-                  Become a Seller
-                </Link>
-              </li>
+              {showBecomeSeller ? (
+                <li>
+                  <Link href="/become-a-seller" className="hover:text-white">
+                    Become a Seller
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
 

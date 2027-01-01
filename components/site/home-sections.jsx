@@ -11,9 +11,9 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  UserCheck,
 } from "lucide-react";
 
+import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "./listing-card";
 
@@ -68,28 +68,14 @@ const BENEFITS = [
   },
 ];
 
-const TESTIMONIALS = [
-  {
-    name: "Arif Rahman",
-    role: "Buyer in Dhaka",
-    quote:
-      "Found a like-new laptop well below retail price. Having verified sellers and Stripe checkout made me feel completely safe.",
-  },
-  {
-    name: "Nusrat Jahan",
-    role: "Verified Seller",
-    quote:
-      "My home studio gear sold within two days. The seller dashboard keeps all orders and payouts super organized.",
-  },
-  {
-    name: "Tariq Hasan",
-    role: "Buyer in Chattogram",
-    quote:
-      "The AI assistant helped me compare options under my budget in seconds instead of scrolling endless groups.",
-  },
-];
+export function HomeSections({
+  featuredListings,
+  categories,
+  latestReviews = [],
+  user = null,
+}) {
+  const showBecomeSeller = !user || user.role === "user";
 
-export function HomeSections({ featuredListings, categories }) {
   return (
     <div>
       <section className="border-b border-[#E2E8E5] bg-white">
@@ -113,7 +99,7 @@ export function HomeSections({ featuredListings, categories }) {
               payments.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register">
+              <Link href={user ? "/listings" : "/register"}>
                 <Button className="h-11 bg-[#0B2D24] px-6 text-sm font-semibold text-white hover:bg-[#14453A]">
                   Start Selling
                   <ArrowRight className="ml-2 size-4" />
@@ -134,43 +120,13 @@ export function HomeSections({ featuredListings, categories }) {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45, delay: 0.1 }}
-            className="grid grid-cols-2 gap-4"
+            className="overflow-hidden rounded-2xl border border-[#E2E8E5] bg-[#F8FAF9] shadow-sm"
           >
-            <div className="rounded-xl border border-[#E2E8E5] bg-[#F8FAF9] p-5">
-              <UserCheck className="size-7 text-[#22C55E]" />
-              <p className="mt-3 text-lg font-bold text-[#0F1F1A]">
-                100% Verified
-              </p>
-              <p className="mt-1 text-xs leading-5 text-[#4B5E58]">
-                Admin-approved sellers before any listing goes live.
-              </p>
-            </div>
-            <div className="rounded-xl border border-[#E2E8E5] bg-[#E8F7EE] p-5">
-              <ShieldCheck className="size-7 text-[#0B2D24]" />
-              <p className="mt-3 text-lg font-bold text-[#0F1F1A]">
-                Escrow Safety
-              </p>
-              <p className="mt-1 text-xs leading-5 text-[#4B5E58]">
-                Stripe-backed payments with order delivery tracking.
-              </p>
-            </div>
-            <div className="col-span-2 rounded-xl border border-[#E2E8E5] bg-[#0B2D24] p-5 text-white">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold tracking-wider text-[#22C55E] uppercase">
-                    AI Powered
-                  </p>
-                  <p className="mt-1 text-lg font-bold">
-                    Bechedaw Shopping Assistant
-                  </p>
-                  <p className="mt-1 text-xs text-white/75">
-                    Describe what you need and your budget—get instant verified
-                    matches.
-                  </p>
-                </div>
-                <Bot className="size-10 shrink-0 text-[#22C55E]" />
-              </div>
-            </div>
+            <img
+              src="/hero.webp"
+              alt="Community members buying and selling pre-owned goods on Bechedaw.com"
+              className="h-full w-full object-cover"
+            />
           </motion.div>
         </div>
       </section>
@@ -277,9 +233,17 @@ export function HomeSections({ featuredListings, categories }) {
                 href={`/categories/${cat.id}`}
                 className="flex flex-col items-center rounded-xl border border-[#E2E8E5] bg-white p-5 text-center transition-colors hover:border-[#22C55E] hover:bg-[#E8F7EE]/50"
               >
-                <span className="grid size-11 place-items-center rounded-lg bg-[#E8F7EE] text-[#0B2D24]">
-                  <Layers className="size-5" />
-                </span>
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="size-14 rounded-lg border border-[#E2E8E5] object-cover"
+                  />
+                ) : (
+                  <span className="grid size-14 place-items-center rounded-lg bg-[#E8F7EE] text-[#0B2D24]">
+                    <Layers className="size-6" />
+                  </span>
+                )}
                 <span className="mt-3 text-sm font-semibold text-[#0F1F1A]">
                   {cat.name}
                 </span>
@@ -328,37 +292,55 @@ export function HomeSections({ featuredListings, categories }) {
         <h2 className="text-center text-2xl font-bold text-[#0F1F1A] sm:text-3xl">
           Trusted by Community Members
         </h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <div
-              key={t.name}
-              className="rounded-xl border border-[#E2E8E5] bg-white p-6"
-            >
-              <p className="text-sm leading-6 text-[#4B5E58]">
-                &ldquo;{t.quote}&rdquo;
-              </p>
-              <div className="mt-4 border-t border-[#E2E8E5] pt-3">
-                <p className="text-sm font-semibold text-[#0F1F1A]">{t.name}</p>
-                <p className="text-xs text-[#7A8E87]">{t.role}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-14 rounded-2xl bg-[#0B2D24] px-6 py-10 text-center text-white sm:px-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            Have items you no longer need?
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">
-            Turn pre-owned electronics, furniture, books, and gear into cash on
-            a trusted platform.
+        {latestReviews.length === 0 ? (
+          <p className="mt-4 text-center text-sm text-[#4B5E58]">
+            Verified buyer reviews will appear here after completed orders.
           </p>
-          <Link href="/become-a-seller" className="mt-6 inline-block">
-            <Button className="h-11 bg-[#22C55E] px-6 font-semibold text-[#0B2D24] hover:bg-[#22C55E]/90">
-              Become a Verified Seller
-            </Button>
-          </Link>
-        </div>
+        ) : (
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {latestReviews.slice(0, 3).map((rev) => (
+              <div
+                key={rev.id}
+                className="flex flex-col justify-between rounded-xl border border-[#E2E8E5] bg-white p-6"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7EE] px-2.5 py-0.5 text-xs font-semibold text-[#0B2D24]">
+                    <Star className="size-3.5 fill-[#22C55E] text-[#22C55E]" />
+                    {rev.rating}/5
+                  </span>
+                  <p className="mt-3 text-sm leading-6 text-[#4B5E58]">
+                    &ldquo;{rev.comment}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-4 border-t border-[#E2E8E5] pt-3">
+                  <p className="text-sm font-semibold text-[#0F1F1A]">
+                    {rev.reviewerName}
+                  </p>
+                  <p className="text-xs text-[#7A8E87]">
+                    Verified Buyer · {formatDate(rev.createdAt)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {showBecomeSeller ? (
+          <div className="mt-14 rounded-2xl bg-[#0B2D24] px-6 py-10 text-center text-white sm:px-12">
+            <h2 className="text-2xl font-bold sm:text-3xl">
+              Have items you no longer need?
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">
+              Turn pre-owned electronics, furniture, books, and gear into cash on
+              a trusted platform.
+            </p>
+            <Link href="/become-a-seller" className="mt-6 inline-block">
+              <Button className="h-11 bg-[#22C55E] px-6 font-semibold text-[#0B2D24] hover:bg-[#22C55E]/90">
+                Become a Verified Seller
+              </Button>
+            </Link>
+          </div>
+        ) : null}
       </section>
     </div>
   );

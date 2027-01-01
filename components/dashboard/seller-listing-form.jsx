@@ -31,6 +31,9 @@ export function SellerListingForm({ categories, initialListing = null }) {
   const [price, setPrice] = useState(
     initialListing?.price ? String(initialListing.price) : ""
   );
+  const [quantity, setQuantity] = useState(
+    initialListing?.quantity ? String(initialListing.quantity) : "1"
+  );
   const [location, setLocation] = useState(initialListing?.location ?? "");
   const [images, setImages] = useState(
     Array.isArray(initialListing?.images) ? initialListing.images : []
@@ -72,6 +75,7 @@ export function SellerListingForm({ categories, initialListing = null }) {
   async function handleSubmit(e) {
     e.preventDefault();
     const numericPrice = Number(price);
+    const numericQty = Number(quantity);
     if (
       !title.trim() ||
       !description.trim() ||
@@ -79,12 +83,14 @@ export function SellerListingForm({ categories, initialListing = null }) {
       !location.trim() ||
       !Number.isFinite(numericPrice) ||
       numericPrice <= 0 ||
+      !Number.isInteger(numericQty) ||
+      numericQty < 1 ||
       images.length === 0
     ) {
       toast({
         title: "Incomplete listing",
         description:
-          "Please fill all fields, enter a positive price, and add at least one image.",
+          "Please fill all fields, enter a positive price, quantity >= 1, and add at least one image.",
         variant: "error",
       });
       return;
@@ -105,6 +111,7 @@ export function SellerListingForm({ categories, initialListing = null }) {
           categoryId,
           condition,
           price: numericPrice,
+          quantity: numericQty,
           location: location.trim(),
           images,
         }),
@@ -194,7 +201,7 @@ export function SellerListingForm({ categories, initialListing = null }) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <Label htmlFor="l-price">Price (BDT)</Label>
           <Input
@@ -204,6 +211,20 @@ export function SellerListingForm({ categories, initialListing = null }) {
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="25000"
+            className="mt-1.5 border-[#E2E8E5] bg-[#F8FAF9]"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="l-qty">Quantity</Label>
+          <Input
+            id="l-qty"
+            type="number"
+            min="1"
+            step="1"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            placeholder="1"
             className="mt-1.5 border-[#E2E8E5] bg-[#F8FAF9]"
           />
         </div>

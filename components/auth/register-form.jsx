@@ -4,7 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, ShoppingBag, Store, Upload, UserPlus, X } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  ShoppingBag,
+  Store,
+  Upload,
+  UserPlus,
+  X,
+} from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 import { uploadImageToImgBB } from "@/lib/imgbb";
@@ -65,7 +74,7 @@ export function RegisterForm() {
       !/[a-z]/.test(password)
     ) {
       setError(
-        "Password must be at least 6 characters with at least one uppercase and one lowercase letter."
+        "Password must be at least 6 characters with at least one uppercase and one lowercase letter.",
       );
       return;
     }
@@ -95,7 +104,7 @@ export function RegisterForm() {
       });
 
       router.replace(
-        role === "seller" ? "/dashboard/seller" : "/dashboard/user"
+        role === "seller" ? "/dashboard/seller" : "/dashboard/user",
       );
       router.refresh();
     } catch {
@@ -149,7 +158,7 @@ export function RegisterForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <Label className="text-[#0F1F1A]">I want to</Label>
+          {/* <Label className="text-[#0F1F1A]">I want to</Label> */}
           <div className="mt-1.5 grid grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -160,7 +169,7 @@ export function RegisterForm() {
                   : "border-[#E2E8E5] bg-[#F8FAF9] text-[#4B5E58]"
               }`}
             >
-              Buy Products
+              I want to buy products
             </button>
             <button
               type="button"

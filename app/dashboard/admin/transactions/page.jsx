@@ -37,11 +37,12 @@ export default async function AdminTransactionsPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[#E2E8E5] bg-white">
-          <Table className="min-w-[720px]">
+          <Table className="min-w-[840px]">
             <TableHeader className="bg-[#F8FAF9]">
               <TableRow>
                 <TableHead>Transaction ID</TableHead>
-                <TableHead>Order ID</TableHead>
+                <TableHead>Transactor (Buyer)</TableHead>
+                <TableHead>Seller</TableHead>
                 <TableHead>Method</TableHead>
                 <TableHead>Amount</TableHead>
                 <TableHead>Status</TableHead>
@@ -54,8 +55,20 @@ export default async function AdminTransactionsPage() {
                   <TableCell className="font-mono text-xs text-[#0F1F1A]">
                     {tx.transactionId}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-[#4B5E58]">
-                    {tx.orderId}
+                  <TableCell>
+                    <p className="text-sm font-medium text-[#0F1F1A]">
+                      {tx.buyerName || "User"}{" "}
+                      <span className="text-xs font-normal text-[#7A8E87] capitalize">
+                        ({tx.buyerRole || "user"})
+                      </span>
+                    </p>
+                    <p className="text-xs text-[#7A8E87]">{tx.buyerEmail}</p>
+                  </TableCell>
+                  <TableCell>
+                    <p className="text-sm font-medium text-[#0F1F1A]">
+                      {tx.sellerName || "Seller"}
+                    </p>
+                    <p className="text-xs text-[#7A8E87]">{tx.sellerEmail}</p>
                   </TableCell>
                   <TableCell>{tx.method}</TableCell>
                   <TableCell className="font-semibold text-[#0B2D24]">

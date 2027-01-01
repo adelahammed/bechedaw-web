@@ -11,5 +11,8 @@ export default async function BecomeSellerRedirectPage() {
   if (user.role === "seller") {
     redirect("/dashboard/seller");
   }
+  if (user.role === "admin") {
+    redirect("/dashboard/admin");
+  }
   redirect("/dashboard/user/become-seller");
 }

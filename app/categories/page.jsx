@@ -43,9 +43,17 @@ export default async function CategoriesPage() {
                 href={`/categories/${cat.id}`}
                 className="flex items-start gap-4 rounded-xl border border-[#E2E8E5] bg-white p-5 transition-colors hover:border-[#22C55E]"
               >
-                <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#E8F7EE] text-[#0B2D24]">
-                  <Layers className="size-6" />
-                </span>
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="size-12 shrink-0 rounded-lg border border-[#E2E8E5] object-cover"
+                  />
+                ) : (
+                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#E8F7EE] text-[#0B2D24]">
+                    <Layers className="size-6" />
+                  </span>
+                )}
                 <div>
                   <h2 className="text-base font-semibold text-[#0F1F1A]">
                     {cat.name}

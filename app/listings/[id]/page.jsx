@@ -105,12 +105,16 @@ export default async function ListingDetailsPage({ params }) {
                 {formatPrice(listing.price)}
               </p>
 
-              <div className="mt-4 flex items-center gap-4 text-sm text-[#4B5E58]">
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-[#4B5E58]">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin className="size-4 text-[#22C55E]" />
                   {listing.location}
                 </span>
                 <span>Posted {formatDate(listing.createdAt)}</span>
+                <span className="font-medium text-[#0B2D24]">
+                  {typeof listing.quantity === "number" ? listing.quantity : 1}{" "}
+                  available
+                </span>
               </div>
 
               <div className="mt-5 border-t border-[#E2E8E5] pt-5">

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { Check, Eye, X } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
@@ -200,17 +201,29 @@ export function AdminSellersPanel({ sellers, applications }) {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="inline-flex gap-2">
+                    <div className="inline-flex flex-wrap justify-end gap-2">
+                      <Link href={`/dashboard/admin/sellers/${seller.id}`}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 border-[#E2E8E5] text-xs text-[#0B2D24]"
+                        >
+                          <Eye className="mr-1 size-3.5" />
+                          Listings & Sales
+                        </Button>
+                      </Link>
                       {seller.sellerStatus !== "approved" ? (
                         <Button
                           size="sm"
                           disabled={busyId === seller.id}
                           onClick={() => setSellerStatus(seller.id, "approved")}
-                          className="h-8 bg-[#0B2D24] text-xs text-white"
+                          className="h-8 bg-[#22C55E] text-xs font-semibold text-[#0B2D24] hover:bg-[#22C55E]/90"
                         >
+                          <Check className="mr-1 size-3.5" />
                           Approve
                         </Button>
-                      ) : (
+                      ) : null}
+                      {seller.sellerStatus !== "rejected" ? (
                         <Button
                           size="sm"
                           variant="outline"
@@ -218,9 +231,10 @@ export function AdminSellersPanel({ sellers, applications }) {
                           onClick={() => setSellerStatus(seller.id, "rejected")}
                           className="h-8 border-[#FEE2E2] text-xs text-[#DC2626]"
                         >
-                          Suspend
+                          <X className="mr-1 size-3.5" />
+                          {seller.sellerStatus === "approved" ? "Suspend" : "Reject"}
                         </Button>
-                      )}
+                      ) : null}
                     </div>
                   </TableCell>
                 </TableRow>
